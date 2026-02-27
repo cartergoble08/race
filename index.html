@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>SLOPE RACER 🏎️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg: #0e0e1a;
+  --surface: #161625;
+  --card: #1c1c30;
+  --border: #2e2e4a;
+  --red: #ff2d55;
+  --orange: #ff9500;
+  --yellow: #ffd60a;
+  --green: #30d158;
+  --blue: #0a84ff;
+  --purple: #bf5af2;
+  --white: #f5f5f7;
+  --muted: #6e6e8a;
+  --font-head: 'Russo One', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; overflow:hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-size: 16px;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ══════════════════════════
+   GLOBAL LAYOUT — SINGLE PAGE
+══════════════════════════ */
+#app {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── TOP NAV BAR ── */
+#navbar {
+  height: 56px;
+  background: rgba(14,14,26,0.98);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  flex-shrink: 0;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+}
+
+.nav-logo {
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  color: var(--red);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-shadow: 0 0 20px rgba(255,45,85,0.5);
+  cursor: pointer;
+}
+
+.nav-hud {
+  display: flex;
+  gap: 6px;
+}
+
+.hud-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.hud-badge .hv { color: var(--yellow); transition: all 0.3s; }
+.hud-badge.streak .hv { color: var(--red); }
+
+/* ── BOTTOM TAB BAR ── */
+#tabbar {
+  height: 60px;
+  background: rgba(14,14,26,0.98);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+  z-index: 100;
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab-item .tab-icon { font-size: 1.4rem; transition: transform 0.2s; }
+.tab-item:hover .tab-icon { transform: scale(1.15); }
+.tab-item.active { color: var(--red); }
+.tab-item.active .tab-icon { transform: scale(1.2); filter: drop-shadow(0 0 8px rgba(255,45,85,0.6)); }
+.tab-item::after { content:''; position:absolute; top:0; left:25%; right:25%; height:2px; background:var(--red); border-radius:0 0 2px 2px; opacity:0; transition:opacity 0.2s; }
+.tab-item.active::after { opacity:1; }
+
+/* ── CONTENT AREA ── */
+#content {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── SCREENS ── */
+.screen {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0;
+  -webkit-overflow-scrolling: touch;
+  opacity: 0;
+  transform: translateX(30px);
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+}
+
+.screen.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.screen-inner {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  padding-bottom: 20px;
+}
+
+/* ══════════════════════════
+   SCREEN 1 — HOME / ARCADE
+══════════════════════════ */
+.hero-banner {
+  background: linear-gradient(135deg, #1a0a14, #0a0a1a);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 28px 20px;
+  text-align: center;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-banner::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(255,45,85,0.06) 30deg, transparent 60deg);
+  animation: heroSpin 8s linear infinite;
+}
+
+@keyframes heroSpin { to { transform: rotate(360deg); } }
+
+.hero-car {
+  font-size: 3.5rem;
+  line-height: 1;
+  margin-bottom: 8px;
+  display: block;
+  animation: carBounce 2s ease-in-out infinite;
+  position: relative;
+}
+
+@keyframes carBounce {
+  0%,100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
+
+.hero-title {
+  font-family: var(--font-head);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--white);
+  position: relative;
+}
+
+.hero-title .hl { color: var(--red); text-shadow: 0 0 30px rgba(255,45,85,0.5); }
+
+.hero-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 6px;
+  position: relative;
+}
+
+/* Daily challenge */
+.daily-card {
+  background: linear-gradient(135deg, rgba(255,45,85,0.12), rgba(255,149,0,0.08));
+  border: 1px solid rgba(255,45,85,0.3);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.daily-card:hover, .daily-card:active { transform: scale(0.98); border-color: var(--red); }
+
+.daily-icon { font-size: 2rem; flex-shrink: 0; }
+
+.daily-text h3 {
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: var(--red);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.daily-text p { font-size: 0.8rem; color: rgba(245,245,247,0.6); margin-top: 2px; }
+
+.daily-arrow { margin-left: auto; color: var(--muted); font-size: 1.2rem; }
+
+/* Game mode cards */
+.section-label {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  padding-left: 2px;
+  font-weight: 700;
+}
+
+.modes-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.mode-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.mode-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: var(--glow);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mode-card:hover::before, .mode-card:active::before { opacity: 1; }
+
+.mode-card:hover, .mode-card:active { transform: translateY(-3px); border-color: var(--mc); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+
+.mode-icon { font-size: 2.2rem; display: block; margin-bottom: 8px; }
+.mode-name { font-weight: 900; font-size: 0.9rem; display: block; }
+.mode-desc { font-size: 0.72rem; color: var(--muted); margin-top: 3px; display: block; }
+.mode-badge { position: absolute; top: 8px; right: 8px; background: var(--red); border-radius: 6px; padding: 2px 7px; font-size: 0.6rem; font-weight: 900; letter-spacing: 0.5px; color: white; }
+
+/* Leaderboard stub */
+.leaderboard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.lb-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--yellow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lb-row {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  gap: 12px;
+  border-bottom: 1px solid rgba(46,46,74,0.5);
+  font-size: 0.85rem;
+}
+
+.lb-rank { font-family: var(--font-head); font-size: 1rem; width: 24px; }
+.lb-row:nth-child(2) .lb-rank { color: var(--yellow); }
+.lb-row:nth-child(3) .lb-rank { color: var(--muted); }
+.lb-row:nth-child(4) .lb-rank { color: #cd7f32; }
+.lb-name { flex: 1; font-weight: 700; }
+.lb-score { font-family: var(--font-head); color: var(--yellow); }
+.lb-you { background: rgba(255,45,85,0.15); border-color: rgba(255,45,85,0.3) !important; }
+
+/* ══════════════════════════
+   SCREEN 2 — LEARN (INTERACTIVE)
+══════════════════════════ */
+.lesson-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.lesson-header {
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lesson-num {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--lc, var(--red));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.lesson-info h3 { font-weight: 900; font-size: 0.95rem; }
+.lesson-info p { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+.lesson-chevron {
+  margin-left: auto;
+  font-size: 1rem;
+  color: var(--muted);
+  transition: transform 0.3s;
+}
+
+.lesson-card.open .lesson-chevron { transform: rotate(180deg); }
+
+.lesson-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1);
+  padding: 0 18px;
+}
+
+.lesson-card.open .lesson-body { max-height: 600px; padding: 0 18px 18px; }
+
+.lesson-body p {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: rgba(245,245,247,0.75);
+  margin-bottom: 12px;
+}
+
+.lesson-body strong { color: var(--white); }
+.lesson-body em { color: var(--red); font-style: normal; font-weight: 700; }
+
+/* Interactive formula builder */
+.formula-block {
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.formula-big {
+  font-family: var(--font-head);
+  font-size: 1.4rem;
+  color: var(--yellow);
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+}
+
+.formula-explain {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+/* Rule chips */
+.rule-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rule-chip {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rule-chip:hover, .rule-chip:active {
+  background: rgba(255,45,85,0.12);
+  border-color: rgba(255,45,85,0.4);
+  color: var(--red);
+  transform: scale(1.05);
+}
+
+.rule-chip .arrow { color: var(--yellow); margin: 0 4px; }
+
+/* Try it widget */
+.try-widget {
+  background: rgba(0,0,0,0.2);
+  border: 1px dashed rgba(255,45,85,0.3);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.try-label {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.try-q {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+}
+
+.mini-choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mini-choice {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  font-family: var(--font-body);
+  color: var(--white);
+}
+
+.mini-choice:hover { border-color: rgba(255,45,85,0.5); transform: translateY(-2px); }
+.mini-choice.mc-correct { background: rgba(48,209,88,0.15); border-color: var(--green); color: var(--green); }
+.mini-choice.mc-wrong { background: rgba(255,45,85,0.1); border-color: var(--red); color: var(--red); }
+
+.mini-feedback {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  min-height: 22px;
+  transition: all 0.2s;
+}
+
+/* ══════════════════════════
+   SCREEN 3 — RACE (CANVAS GAME)
+══════════════════════════ */
+.race-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 12px;
+  gap: 12px;
+}
+
+.race-canvas-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+
+#raceCanvas {
+  display: block;
+  width: 100%;
+  height: 240px;
+  cursor: crosshair;
+}
+
+.race-hud {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.rhud-pill {
+  background: rgba(14,14,26,0.85);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--yellow);
+  backdrop-filter: blur(8px);
+}
+
+.speedo-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  flex-shrink: 0;
+}
+
+.speedo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.speedo-title {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.speedo-val {
+  font-family: var(--font-head);
+  font-size: 1.8rem;
+  color: var(--yellow);
+  transition: all 0.2s;
+  text-shadow: 0 0 20px rgba(255,214,10,0.4);
+}
+
+.speedo-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: all 0.2s;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+#speedoArc {
+  display: block;
+  width: 100%;
+  height: 80px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.slider-emoji { font-size: 1.2rem; flex-shrink: 0; }
+
+input[type=range] {
+  -webkit-appearance: none;
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 14px rgba(255,45,85,0.7);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+.slider-readout {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  color: var(--yellow);
+  min-width: 44px;
+  text-align: right;
+}
+
+.fun-fact-box {
+  background: rgba(10,132,255,0.08);
+  border: 1px solid rgba(10,132,255,0.25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: rgba(245,245,247,0.75);
+  transition: all 0.3s;
+}
+
+.fun-fact-box strong { color: var(--blue); }
+
+/* ══════════════════════════
+   SCREEN 4 — QUIZ / BATTLE
+══════════════════════════ */
+.quiz-screen-inner {
+  padding: 12px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Timer bar */
+.timer-track {
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.timer-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 1s linear, background 0.5s;
+  box-shadow: 0 0 8px currentColor;
+}
+
+/* Question display */
+.q-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  flex-shrink: 0;
+  margin-bottom: 12px;
+}
+
+.q-top {
+  background: linear-gradient(135deg, rgba(255,45,85,0.12), rgba(255,149,0,0.06));
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.q-emoji { font-size: 2rem; flex-shrink: 0; }
+
+.q-info .q-num {
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--red);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.q-text { font-weight: 800; font-size: 0.95rem; line-height: 1.45; }
+
+.q-formula {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  color: var(--yellow);
+  text-align: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: 1px;
+}
+
+.q-hint-line {
+  padding: 8px 16px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-style: italic;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Answer choices */
+.choices-wrap { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+.ans-btn {
+  background: rgba(255,255,255,0.03);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 13px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  text-align: left;
+  font-family: var(--font-body);
+  color: var(--white);
+  font-weight: 700;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.ans-btn:hover:not(:disabled) {
+  border-color: rgba(255,45,85,0.5);
+  background: rgba(255,45,85,0.06);
+  transform: translateX(4px);
+}
+
+.ans-letter {
+  width: 28px; height: 28px;
+  background: var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.ans-btn:hover:not(:disabled) .ans-letter {
+  background: var(--red);
+  color: white;
+}
+
+.ans-btn.correct {
+  border-color: var(--green) !important;
+  background: rgba(48,209,88,0.1) !important;
+  color: var(--green);
+  animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.ans-btn.correct .ans-letter { background: var(--green); color: #000; }
+
+.ans-btn.wrong {
+  border-color: var(--red) !important;
+  background: rgba(255,45,85,0.08) !important;
+  color: var(--red);
+}
+
+.ans-btn.wrong .ans-letter { background: var(--red); color: white; }
+
+.ans-btn.dim { opacity: 0.35; cursor: default; }
+
+@keyframes popIn {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+
+/* Feedback strip */
+.feedback-strip {
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  display: none;
+  animation: slideUp 0.25s ease;
+  margin-bottom: 10px;
+  flex-shrink: 0;
+}
+
+@keyframes slideUp {
+  from { opacity:0; transform:translateY(8px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.feedback-strip.show { display: block; }
+.feedback-strip.ok { background: rgba(48,209,88,0.08); border: 1px solid rgba(48,209,88,0.3); }
+.feedback-strip.no { background: rgba(255,45,85,0.06); border: 1px solid rgba(255,45,85,0.25); }
+
+.fb-head { font-weight: 900; font-size: 0.95rem; margin-bottom: 5px; display: flex; align-items: center; gap: 8px; }
+.feedback-strip.ok .fb-head { color: var(--green); }
+.feedback-strip.no .fb-head { color: var(--red); }
+.fb-body { color: rgba(245,245,247,0.7); font-size: 0.82rem; }
+.fb-body strong { color: var(--white); }
+.fb-body em { color: var(--yellow); font-style: normal; }
+
+.next-btn {
+  display: none;
+  width: 100%;
+  background: var(--red);
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  letter-spacing: 2px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+}
+
+.next-btn:hover { background: #ff4466; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,45,85,0.4); }
+.next-btn.vis { display: block; animation: slideUp 0.2s ease; }
+
+/* ── PODIUM ── */
+.podium {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.podium.show { display: flex; }
+
+.podium-trophy { font-size: 5rem; animation: trophyAnim 1s cubic-bezier(0.34,1.56,0.64,1); }
+@keyframes trophyAnim { from { transform: scale(0) rotate(-20deg); } to { transform: scale(1) rotate(0deg); } }
+
+.podium-score { font-family: var(--font-head); font-size: 4rem; color: var(--yellow); text-shadow: 0 0 30px rgba(255,214,10,0.4); margin: 8px 0; }
+.podium-label { font-size: 0.75rem; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.podium-grade { font-family: var(--font-head); font-size: 1.5rem; margin-bottom: 6px; }
+.podium-msg { font-size: 0.88rem; color: rgba(245,245,247,0.55); margin-bottom: 28px; font-style: italic; }
+
+.podium-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.p-btn {
+  background: var(--red);
+  border: 2px solid var(--red);
+  border-radius: 14px;
+  padding: 13px 32px;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  letter-spacing: 1px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.p-btn.ghost { background: none; border-color: var(--border); color: var(--muted); }
+.p-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,45,85,0.3); }
+.p-btn.ghost:hover { border-color: var(--white); color: var(--white); box-shadow: none; }
+
+/* ══════════════════════════
+   SCREEN 5 — PROFILE / STATS
+══════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-card .sc-icon { font-size: 1.8rem; margin-bottom: 6px; display: block; }
+.stat-card .sc-val { font-family: var(--font-head); font-size: 1.8rem; color: var(--yellow); display: block; }
+.stat-card .sc-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; margin-top: 2px; font-weight: 700; }
+
+.progress-section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.ps-title {
+  font-weight: 900;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.prog-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.prog-row:last-child { margin-bottom: 0; }
+
+.prog-label { font-size: 0.82rem; font-weight: 700; width: 120px; flex-shrink: 0; }
+
+.prog-track {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+}
+
+.prog-pct { font-family: var(--font-head); font-size: 0.85rem; color: var(--yellow); width: 36px; text-align: right; }
+
+.achievement-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ach-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 6px;
+  text-align: center;
+  transition: all 0.2s;
+}
+
+.ach-item.earned { border-color: rgba(255,214,10,0.4); box-shadow: 0 0 12px rgba(255,214,10,0.1); }
+.ach-item.locked { opacity: 0.35; filter: grayscale(1); }
+
+.ach-icon { font-size: 1.6rem; display: block; margin-bottom: 4px; }
+.ach-name { font-size: 0.6rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ══════════════════════════
+   USERNAME MODAL
+══════════════════════════ */
+#usernameModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(8,8,15,0.92);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(12px);
+}
+
+.um-box {
+  background: var(--card);
+  border: 2px solid var(--red);
+  border-radius: 24px;
+  padding: 32px 28px;
+  text-align: center;
+  max-width: 340px;
+  width: 100%;
+  box-shadow: 0 0 60px rgba(255,45,85,0.25);
+  animation: bounceIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+}
+
+.um-car { font-size: 3.5rem; display: block; margin-bottom: 12px; animation: carBounce 2s ease-in-out infinite; }
+
+.um-title {
+  font-family: var(--font-head);
+  font-size: 1.6rem;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+
+.um-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.um-input {
+  width: 100%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  color: var(--white);
+  text-align: center;
+  outline: none;
+  letter-spacing: 1px;
+  transition: border-color 0.2s;
+  margin-bottom: 8px;
+}
+
+.um-input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,45,85,0.15); }
+.um-input::placeholder { color: var(--muted); font-size: 0.9rem; letter-spacing: 0; }
+
+.um-hint { font-size: 0.72rem; color: var(--muted); margin-bottom: 18px; }
+
+.um-btn {
+  width: 100%;
+  background: var(--red);
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.um-btn:hover { background: #ff4466; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,45,85,0.4); }
+.um-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.um-error { font-size: 0.78rem; color: var(--red); margin-top: 8px; min-height: 18px; }
+
+/* leaderboard live rows */
+.lb-loading {
+  padding: 20px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.lb-empty {
+  padding: 16px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.lb-row .lb-badge {
+  background: rgba(255,45,85,0.15);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-size: 0.6rem;
+  font-weight: 900;
+  color: var(--red);
+  letter-spacing: 0.5px;
+  margin-left: 4px;
+}
+
+.lb-refresh-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+}
+.lb-refresh-btn:hover { border-color: var(--red); color: var(--red); }
+
+.lb-you-row { background: rgba(255,45,85,0.08) !important; }
+#xpBurst {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%) scale(0);
+  pointer-events: none;
+  z-index: 9999;
+  font-family: var(--font-head);
+  font-size: 3rem;
+  letter-spacing: 2px;
+  color: var(--yellow);
+  text-shadow: 0 0 30px rgba(255,214,10,0.8);
+  white-space: nowrap;
+}
+
+#xpBurst.pop { animation: xpPop 0.8s cubic-bezier(0.2,0,0.2,1) forwards; }
+
+@keyframes xpPop {
+  0%   { transform: translate(-50%,-50%) scale(0.3); opacity: 1; }
+  35%  { transform: translate(-50%,-68%) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%,-130%) scale(0.9); opacity: 0; }
+}
+
+/* confetti */
+.cf {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  border-radius: 2px;
+  animation: cf var(--d) ease forwards;
+}
+@keyframes cf {
+  from { opacity:1; transform:translate(0,0) rotate(0deg); }
+  to   { opacity:0; transform:translate(var(--x), var(--y)) rotate(var(--r)); }
+}
+
+/* combo notification */
+#comboNotif {
+  position: fixed;
+  top: 70px;
+  right: 16px;
+  background: linear-gradient(135deg, var(--red), var(--orange));
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  color: white;
+  letter-spacing: 1px;
+  z-index: 999;
+  opacity: 0;
+  transform: translateX(60px);
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+}
+#comboNotif.show { opacity: 1; transform: translateX(0); }
+
+/* score popup */
+.score-pop {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9997;
+  font-family: var(--font-head);
+  font-size: 1.2rem;
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(48,209,88,0.5);
+  animation: scorePop 1s ease forwards;
+}
+@keyframes scorePop {
+  0%   { opacity:1; transform:translateY(0); }
+  100% { opacity:0; transform:translateY(-60px); }
+}
+
+/* wrong shake */
+@keyframes shake {
+  0%,100% { transform:translateX(0); }
+  20%,60%  { transform:translateX(-6px); }
+  40%,80%  { transform:translateX(6px); }
+}
+.shake { animation: shake 0.3s ease; }
+
+/* bounce in */
+@keyframes bounceIn {
+  0%   { transform:scale(0.8); opacity:0; }
+  60%  { transform:scale(1.05); opacity:1; }
+  100% { transform:scale(1); }
+}
+.bounce-in { animation: bounceIn 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+</style>
+</head>
+<body>
+
+<!-- EFFECTS -->
+<div id="xpBurst">+100 🔥</div>
+<div id="comboNotif">🔥 COMBO x3!</div>
+
+<div id="app">
+
+  <!-- ══ USERNAME MODAL ══ -->
+  <div id="usernameModal" style="display:none">
+    <div class="um-box">
+      <span class="um-car">🏎️</span>
+      <div class="um-title">JOIN THE RACE</div>
+      <div class="um-sub">Pick a racer name to compete on the<br><strong style="color:var(--yellow)">Global Leaderboard</strong> against everyone!</div>
+      <input class="um-input" id="umInput" type="text" placeholder="Your racer name..." maxlength="16" autocomplete="off" spellcheck="false">
+      <div class="um-hint">2–16 characters · letters, numbers, underscores only</div>
+      <button class="um-btn" id="umBtn" onclick="submitUsername()" disabled>START RACING 🏁</button>
+      <div class="um-error" id="umError"></div>
+    </div>
+  </div>
+
+  <!-- ── NAV ── -->
+  <nav id="navbar">
+    <div class="nav-logo" onclick="goTab('home')">🏎️ SLOPE RACER</div>
+    <div class="nav-hud">
+      <div class="hud-badge" id="navUsername" style="display:none;color:var(--muted);font-size:0.75rem"></div>
+      <div class="hud-badge">⭐ <span class="hv" id="hudScore">0</span></div>
+      <div class="hud-badge streak">🔥 <span class="hv" id="hudStreak">0</span></div>
+    </div>
+  </nav>
+
+  <!-- ── CONTENT ── -->
+  <div id="content">
+
+    <!-- ════ HOME ════ -->
+    <div class="screen active" id="s-home">
+      <div class="screen-inner">
+        
+        <div class="hero-banner">
+          <span class="hero-car">🏎️</span>
+          <div class="hero-title">SLOPE <span class="hl">RACER</span></div>
+          <div class="hero-sub">Learn derivatives through speed & games</div>
+        </div>
+
+        <div class="daily-card bounce-in" onclick="goTab('quiz')">
+          <div class="daily-icon">🏁</div>
+          <div class="daily-text">
+            <h3>🔥 Daily Challenge</h3>
+            <p>5 questions · Earn bonus XP today only!</p>
+          </div>
+          <div class="daily-arrow">›</div>
+        </div>
+
+        <div class="section-label">Game Modes</div>
+        <div class="modes-grid">
+          <div class="mode-card" style="--mc:var(--blue);--glow:rgba(10,132,255,0.08)" onclick="goTab('race')">
+            <span class="mode-icon">🎮</span>
+            <span class="mode-name">Race Mode</span>
+            <span class="mode-desc">Drive the curve live</span>
+          </div>
+          <div class="mode-card" style="--mc:var(--purple);--glow:rgba(191,90,242,0.08)" onclick="goTab('learn')">
+            <span class="mode-icon">⚡</span>
+            <span class="mode-name">Learn Fast</span>
+            <span class="mode-desc">Bite-size lessons</span>
+          </div>
+          <div class="mode-card" style="--mc:var(--orange);--glow:rgba(255,149,0,0.08)" onclick="goTab('quiz')">
+            <span class="mode-icon">⚔️</span>
+            <span class="mode-name">Battle Quiz</span>
+            <span class="mode-desc">10 questions, timer</span>
+            <span class="mode-badge">HOT</span>
+          </div>
+          <div class="mode-card" style="--mc:var(--green);--glow:rgba(48,209,88,0.08)" onclick="goTab('profile')">
+            <span class="mode-icon">🏆</span>
+            <span class="mode-name">My Stats</span>
+            <span class="mode-desc">Track your progress</span>
+          </div>
+        </div>
+
+        <div class="section-label" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0">
+          <span>🌍 Global Leaderboard</span>
+          <button class="lb-refresh-btn" onclick="loadLeaderboard()">↺ Refresh</button>
+        </div>
+        <div class="leaderboard" style="margin-top:10px">
+          <div class="lb-header" style="justify-content:space-between">
+            <span>🏆 Top Racers — All Time</span>
+            <span id="lbYourRank" style="font-size:0.7rem;color:var(--muted)"></span>
+          </div>
+          <div id="lbBody">
+            <div class="lb-loading">⏳ Loading leaderboard...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════ LEARN ════ -->
+    <div class="screen" id="s-learn">
+      <div class="screen-inner">
+        
+        <div class="section-label" style="margin-bottom:14px">⚡ Quick Lessons — tap to expand</div>
+
+        <!-- Lesson 1 -->
+        <div class="lesson-card" id="lc1">
+          <div class="lesson-header" onclick="toggleLesson('lc1')">
+            <div class="lesson-num" style="--lc:var(--red)">1</div>
+            <div class="lesson-info">
+              <h3>What is a Derivative? 🚗</h3>
+              <p>Start here if you know nothing</p>
+            </div>
+            <span class="lesson-chevron">▾</span>
+          </div>
+          <div class="lesson-body">
+            <p>Imagine your car's <strong>speedometer</strong>. It shows exactly how fast you're going <em>right now</em> — not your average over the trip. That live reading? <strong>That's a derivative.</strong></p>
+            <p>A derivative measures how fast something is <em>changing at one exact moment</em>. In math, it's the slope (steepness) of a curve at a single point.</p>
+            <div class="formula-block">
+              <div class="formula-big">f'(x) = slope at x</div>
+              <div class="formula-explain">Read as "f prime of x" — means the derivative at position x</div>
+            </div>
+            <div class="try-widget">
+              <div class="try-label">🎯 Quick Check</div>
+              <div class="try-q">Your speedometer reads 60 mph. This is an example of...</div>
+              <div class="mini-choices">
+                <button class="mini-choice" onclick="miniQ(this,'lc1q',false)">Average speed</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc1q',true)">Instantaneous rate (derivative!)</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc1q',false)">Total distance</button>
+              </div>
+              <div class="mini-feedback" id="lc1q"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lesson 2 -->
+        <div class="lesson-card" id="lc2">
+          <div class="lesson-header" onclick="toggleLesson('lc2')">
+            <div class="lesson-num" style="--lc:var(--orange)">2</div>
+            <div class="lesson-info">
+              <h3>The Power Rule ⚡</h3>
+              <p>Your #1 tool for finding derivatives</p>
+            </div>
+            <span class="lesson-chevron">▾</span>
+          </div>
+          <div class="lesson-body">
+            <p>The <strong>Power Rule</strong> lets you differentiate any xⁿ in 2 steps:</p>
+            <div class="formula-block">
+              <div class="formula-big">d/dx[xⁿ] = n·xⁿ⁻¹</div>
+              <div class="formula-explain">Step 1: Bring the exponent down front. Step 2: Subtract 1 from it.</div>
+            </div>
+            <p>Tap the examples to see them work:</p>
+            <div class="rule-chips">
+              <div class="rule-chip" onclick="showRuleResult(this,'d/dx[x²] = 2x')">x² <span class="arrow">→</span> ?</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'d/dx[x³] = 3x²')">x³ <span class="arrow">→</span> ?</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'d/dx[x⁴] = 4x³')">x⁴ <span class="arrow">→</span> ?</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'d/dx[x] = 1')">x¹ <span class="arrow">→</span> ?</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'d/dx[7] = 0 (constants vanish!)')">7 <span class="arrow">→</span> ?</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'d/dx[3x²] = 6x (3 × 2x)')">3x² <span class="arrow">→</span> ?</div>
+            </div>
+            <div id="ruleResultBox" style="min-height:28px;font-family:var(--font-head);font-size:1rem;color:var(--yellow);text-align:center;transition:all 0.3s"></div>
+            <div class="try-widget">
+              <div class="try-label">🎯 Quick Check</div>
+              <div class="try-q">d/dx[x⁵] = ?</div>
+              <div class="mini-choices">
+                <button class="mini-choice" onclick="miniQ(this,'lc2q',false)">x⁴</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc2q',true)">5x⁴</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc2q',false)">5x⁵</button>
+              </div>
+              <div class="mini-feedback" id="lc2q"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lesson 3 -->
+        <div class="lesson-card" id="lc3">
+          <div class="lesson-header" onclick="toggleLesson('lc3')">
+            <div class="lesson-num" style="--lc:var(--blue)">3</div>
+            <div class="lesson-info">
+              <h3>Reading the Slope 📈</h3>
+              <p>What does the derivative TELL you?</p>
+            </div>
+            <span class="lesson-chevron">▾</span>
+          </div>
+          <div class="lesson-body">
+            <p>The derivative at any point tells you whether the function is <em>going up</em>, <em>going down</em>, or <em>flat</em>:</p>
+            <div class="rule-chips">
+              <div class="rule-chip" onclick="showRuleResult(this,'📈 Positive slope: function is INCREASING — going uphill!')">f\'(x) > 0</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'📉 Negative slope: function is DECREASING — going downhill!')">f\'(x) < 0</div>
+              <div class="rule-chip" onclick="showRuleResult(this,'⛰️ Zero slope: function is at a PEAK or VALLEY — critical point!')">f\'(x) = 0</div>
+            </div>
+            <div id="ruleResultBox2" style="min-height:28px;font-family:var(--font-body);font-size:0.9rem;font-weight:700;text-align:center;transition:all 0.3s;margin-top:4px"></div>
+            <div class="try-widget">
+              <div class="try-label">🎯 Quick Check</div>
+              <div class="try-q">If f'(3) = −5, the function is...</div>
+              <div class="mini-choices">
+                <button class="mini-choice" onclick="miniQ(this,'lc3q',false)">Going uphill</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc3q',false)">At a peak</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc3q',true)">Going downhill</button>
+              </div>
+              <div class="mini-feedback" id="lc3q"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lesson 4 -->
+        <div class="lesson-card" id="lc4">
+          <div class="lesson-header" onclick="toggleLesson('lc4')">
+            <div class="lesson-num" style="--lc:var(--green)">4</div>
+            <div class="lesson-info">
+              <h3>Sum Rule + Trig 🎯</h3>
+              <p>Handle multiple terms & special cases</p>
+            </div>
+            <span class="lesson-chevron">▾</span>
+          </div>
+          <div class="lesson-body">
+            <p>If your function has <strong>multiple terms added together</strong>, just differentiate each one separately!</p>
+            <div class="formula-block">
+              <div class="formula-big" style="font-size:1.1rem">d/dx[x³ + 4x − 9] = 3x² + 4</div>
+              <div class="formula-explain">x³→3x² | 4x→4 | −9→0 (constant)</div>
+            </div>
+            <p>The <strong>Big 3 special derivatives</strong> to memorize — tap each one:</p>
+            <div class="rule-chips">
+              <div class="rule-chip" onclick="showTrigResult('🎵 d/dx[sin x] = cos x  —  sin differentiates to cos!')">sin x →</div>
+              <div class="rule-chip" onclick="showTrigResult('🌙 d/dx[cos x] = −sin x  —  cos differentiates to negative sin!')">cos x →</div>
+              <div class="rule-chip" onclick="showTrigResult('🤯 d/dx[eˣ] = eˣ  —  e to the x is its own derivative!')">eˣ →</div>
+            </div>
+            <div id="trigResultBox" style="min-height:36px;font-size:1rem;font-weight:800;color:var(--yellow);text-align:center;transition:all 0.3s;margin-bottom:10px;padding:8px;background:rgba(255,214,10,0.06);border-radius:10px;display:none"></div>
+            <div class="try-widget">
+              <div class="try-label">🎯 Quick Check</div>
+              <div class="try-q">d/dx[2x³ − 5x + 7] = ?</div>
+              <div class="mini-choices">
+                <button class="mini-choice" onclick="miniQ(this,'lc4q',true)">6x² − 5</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc4q',false)">2x² − 5</button>
+                <button class="mini-choice" onclick="miniQ(this,'lc4q',false)">6x² − 5x</button>
+              </div>
+              <div class="mini-feedback" id="lc4q"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════ RACE ════ -->
+    <div class="screen" id="s-race">
+      <div class="race-layout">
+
+        <!-- Canvas -->
+        <div class="race-canvas-wrap">
+          <canvas id="raceCanvas"></canvas>
+          <div class="race-hud">
+            <div class="rhud-pill" id="rHudPos">x = −2.0</div>
+            <div class="rhud-pill" style="color:var(--orange)">f(x) = x²</div>
+          </div>
+        </div>
+
+        <!-- Speedometer -->
+        <div class="speedo-wrap">
+          <div class="speedo-top">
+            <div>
+              <div class="speedo-title">🏎️ Car Speed = Derivative f'(x)</div>
+              <canvas id="speedoArc" width="300" height="80"></canvas>
+            </div>
+            <div style="text-align:right">
+              <div class="speedo-val" id="speedoVal">−4.0</div>
+              <div class="speedo-status" id="speedoStatus">⛔ Braking (downhill)</div>
+            </div>
+          </div>
+          <div class="slider-row">
+            <span class="slider-emoji">🏁</span>
+            <input type="range" id="raceSlider" min="-28" max="28" value="-20" step="1">
+            <span class="slider-readout" id="raceSliderLabel">−2.0</span>
+          </div>
+        </div>
+
+        <!-- Fun fact -->
+        <div class="fun-fact-box" id="funFact">
+          <strong>💡 Race Tip:</strong> Drag the slider! When the car is on the left side of the parabola, the slope is negative — you're braking. Cross x=0 and the slope flips positive — you're accelerating! Try to find where f'(x) = 0. That's the <strong>bottom of the valley</strong>.
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════ QUIZ ════ -->
+    <div class="screen" id="s-quiz">
+      <div class="quiz-screen-inner">
+        <div class="timer-track">
+          <div class="timer-bar" id="timerBar" style="width:100%;background:var(--green)"></div>
+        </div>
+        <div id="quizCardArea" style="flex:1;overflow-y:auto;padding-bottom:4px"></div>
+        <div class="feedback-strip" id="qFeedback"></div>
+        <button class="next-btn" id="nextQBtn" onclick="nextQuestion()">NEXT →</button>
+        <div class="podium" id="podiumArea"></div>
+      </div>
+    </div>
+
+    <!-- ════ PROFILE ════ -->
+    <div class="screen" id="s-profile">
+      <div class="screen-inner">
+        
+        <div class="section-label" style="margin-bottom:12px">📊 My Stats</div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="sc-icon">⭐</span>
+            <span class="sc-val" id="statScore">0</span>
+            <span class="sc-label">Total Score</span>
+          </div>
+          <div class="stat-card">
+            <span class="sc-icon">🔥</span>
+            <span class="sc-val" id="statBestStreak">0</span>
+            <span class="sc-label">Best Streak</span>
+          </div>
+          <div class="stat-card">
+            <span class="sc-icon">✅</span>
+            <span class="sc-val" id="statCorrect">0</span>
+            <span class="sc-label">Correct Answers</span>
+          </div>
+          <div class="stat-card">
+            <span class="sc-icon">🎮</span>
+            <span class="sc-val" id="statGames">0</span>
+            <span class="sc-label">Games Played</span>
+          </div>
+        </div>
+
+        <div class="progress-section">
+          <div class="ps-title">📈 Topic Progress <span style="font-size:0.7rem;color:var(--muted);letter-spacing:0;text-transform:none;font-weight:400">(based on your quiz answers)</span></div>
+          <div class="prog-row">
+            <span class="prog-label">What is a Derivative</span>
+            <div class="prog-track"><div class="prog-fill" id="pf1" style="width:0%;background:var(--red)"></div></div>
+            <span class="prog-pct" id="pp1">—</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Power Rule</span>
+            <div class="prog-track"><div class="prog-fill" id="pf2" style="width:0%;background:var(--orange)"></div></div>
+            <span class="prog-pct" id="pp2">—</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Reading Slopes</span>
+            <div class="prog-track"><div class="prog-fill" id="pf3" style="width:0%;background:var(--blue)"></div></div>
+            <span class="prog-pct" id="pp3">—</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Sum Rule</span>
+            <div class="prog-track"><div class="prog-fill" id="pf4" style="width:0%;background:var(--green)"></div></div>
+            <span class="prog-pct" id="pp4">—</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Trig Derivatives</span>
+            <div class="prog-track"><div class="prog-fill" id="pf5" style="width:0%;background:var(--purple)"></div></div>
+            <span class="prog-pct" id="pp5">—</span>
+          </div>
+          <div class="prog-row">
+            <span class="prog-label">Mixed Challenge</span>
+            <div class="prog-track"><div class="prog-fill" id="pf6" style="width:0%;background:var(--yellow)"></div></div>
+            <span class="prog-pct" id="pp6">—</span>
+          </div>
+          <p style="font-size:0.72rem;color:var(--muted);margin-top:12px;font-style:italic">🎯 Play Battle mode to fill these up. Red = needs work, Orange = getting there, Green = mastered!</p>
+        </div>
+
+        <div class="section-label" style="margin-bottom:10px">🏆 Achievements</div>
+        <div class="achievement-row" id="achRow">
+          <div class="ach-item" id="ach1"><span class="ach-icon">🚀</span><span class="ach-name">First Win</span></div>
+          <div class="ach-item locked" id="ach2"><span class="ach-icon">🔥</span><span class="ach-name">5 Streak</span></div>
+          <div class="ach-item locked" id="ach3"><span class="ach-icon">⭐</span><span class="ach-name">1000 pts</span></div>
+          <div class="ach-item locked" id="ach4"><span class="ach-icon">🏆</span><span class="ach-name">Perfect</span></div>
+          <div class="ach-item locked" id="ach5"><span class="ach-icon">🎓</span><span class="ach-name">Quiz Master</span></div>
+          <div class="ach-item locked" id="ach6"><span class="ach-icon">⚡</span><span class="ach-name">Speed Run</span></div>
+          <div class="ach-item locked" id="ach7"><span class="ach-icon">🎯</span><span class="ach-name">Sharpshooter</span></div>
+          <div class="ach-item locked" id="ach8"><span class="ach-icon">💎</span><span class="ach-name">Legend</span></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- ── BOTTOM TAB BAR ── -->
+  <nav id="tabbar">
+    <button class="tab-item active" id="tab-home" onclick="goTab('home')">
+      <span class="tab-icon">🏠</span>Home
+    </button>
+    <button class="tab-item" id="tab-learn" onclick="goTab('learn')">
+      <span class="tab-icon">⚡</span>Learn
+    </button>
+    <button class="tab-item" id="tab-race" onclick="goTab('race')">
+      <span class="tab-icon">🏎️</span>Race
+    </button>
+    <button class="tab-item" id="tab-quiz" onclick="goTab('quiz')">
+      <span class="tab-icon">⚔️</span>Battle
+    </button>
+    <button class="tab-item" id="tab-profile" onclick="goTab('profile')">
+      <span class="tab-icon">🏆</span>Stats
+    </button>
+  </nav>
+
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+const G = {
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  correct: 0,
+  gamesPlayed: 0,
+  miniCorrect: new Set(),
+  topicStats: {},
+  quizHistory: [],
+  activeTab: 'home',
+  timerInterval: null,
+  timeLeft: 35,
+  qAnswered: false,
+  currentQ: 0,
+  questions: [],
+  raceAnimId: null,
+  carX: -2.0,
+  username: null,        // racer name chosen by user
+  userId: null,          // unique ID stored in localStorage
+};
+
+// ════════════════════════════════════════════
+// USERNAME & ONBOARDING
+// ════════════════════════════════════════════
+function generateUserId() {
+  return 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+function showUsernameModal() {
+  const modal = document.getElementById('usernameModal');
+  modal.style.display = 'flex';
+  setTimeout(() => document.getElementById('umInput').focus(), 300);
+}
+
+function hideUsernameModal() {
+  document.getElementById('usernameModal').style.display = 'none';
+}
+
+// Live validate input
+document.addEventListener('DOMContentLoaded', () => {});
+function setupUsernameInput() {
+  const input = document.getElementById('umInput');
+  const btn   = document.getElementById('umBtn');
+  if (!input) return;
+  input.addEventListener('input', () => {
+    const val = input.value.trim();
+    const valid = /^[a-zA-Z0-9_]{2,16}$/.test(val);
+    btn.disabled = !valid;
+    document.getElementById('umError').textContent = '';
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !btn.disabled) submitUsername();
+  });
+}
+
+async function submitUsername() {
+  const input = document.getElementById('umInput');
+  const name  = input.value.trim();
+  if (!/^[a-zA-Z0-9_]{2,16}$/.test(name)) return;
+
+  const btn = document.getElementById('umBtn');
+  btn.disabled = true;
+  btn.textContent = 'Checking...';
+
+  // Check if name is already taken in shared storage
+  try {
+    const taken = await window.storage.get('username:' + name.toLowerCase(), true);
+    if (taken) {
+      document.getElementById('umError').textContent = '❌ That name is taken — try another!';
+      btn.disabled = false;
+      btn.textContent = 'START RACING 🏁';
+      return;
+    }
+  } catch(e) { /* name not taken, proceed */ }
+
+  // Claim the name
+  G.username = name;
+  if (!G.userId) G.userId = generateUserId();
+
+  try {
+    await window.storage.set('username:' + name.toLowerCase(), G.userId, true);
+  } catch(e) { /* non-fatal */ }
+
+  // Save locally
+  saveStats();
+  hideUsernameModal();
+  btn.textContent = 'START RACING 🏁';
+
+  // Show name in nav
+  const navU = document.getElementById('navUsername');
+  if (navU) { navU.textContent = '👤 ' + G.username; navU.style.display = 'flex'; }
+
+  // Push initial score to leaderboard
+  await pushLeaderboard();
+  loadLeaderboard();
+}
+
+// ════════════════════════════════════════════
+// GLOBAL LEADERBOARD (shared storage)
+// ════════════════════════════════════════════
+async function pushLeaderboard() {
+  if (!G.username || !G.userId) return;
+  try {
+    const entry = JSON.stringify({
+      name: G.username,
+      score: G.score,
+      streak: G.bestStreak,
+      correct: G.correct,
+      games: G.gamesPlayed,
+      ts: Date.now(),
+    });
+    await window.storage.set('lb:' + G.userId, entry, true);
+  } catch(e) { /* non-fatal */ }
+}
+
+// Debounced push — waits 200ms after last call so all synchronous
+// score additions (quiz pts + achievement bonuses) are done first
+let _pushTimer = null;
+function debouncePush() {
+  clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(() => {
+    saveStats();        // capture the truly final score
+    pushLeaderboard();  // then write it to the shared leaderboard
+  }, 200);
+}
+
+async function loadLeaderboard() {
+  const lbBody = document.getElementById('lbBody');
+  if (!lbBody) return;
+  lbBody.innerHTML = '<div class="lb-loading">⏳ Loading...</div>';
+
+  try {
+    const result = await window.storage.list('lb:', true);
+    if (!result || !result.keys || result.keys.length === 0) {
+      lbBody.innerHTML = `
+        <div class="lb-empty">No racers yet — <strong style="color:var(--yellow)">you could be #1!</strong><br>Finish a Battle to appear here.</div>
+      `;
+      return;
+    }
+
+    // Fetch all entries in parallel
+    const entries = await Promise.all(
+      result.keys.map(async key => {
+        try {
+          const r = await window.storage.get(key, true);
+          if (!r) return null;
+          const d = JSON.parse(r.value);
+          return { ...d, uid: key.replace('lb:', '') };
+        } catch(e) { return null; }
+      })
+    );
+
+    // Sort by score descending, filter nulls
+    const sorted = entries
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 20); // top 20
+
+    if (sorted.length === 0) {
+      lbBody.innerHTML = '<div class="lb-empty">No scores yet — be the first!</div>';
+      return;
+    }
+
+    const rankIcons = ['🥇','🥈','🥉'];
+
+    let html = '';
+    let yourRank = null;
+
+    sorted.forEach((entry, i) => {
+      const rank = i + 1;
+      const isYou = entry.uid === G.userId;
+      if (isYou) yourRank = rank;
+
+      const rankDisp = rank <= 3 ? rankIcons[rank - 1] : rank;
+      const youBadge = isYou ? '<span class="lb-badge">YOU</span>' : '';
+
+      html += `
+        <div class="lb-row ${isYou ? 'lb-you-row' : ''}" style="border-bottom:1px solid rgba(46,46,74,0.5)">
+          <span class="lb-rank" style="${rank===1?'color:var(--yellow)':rank===2?'color:#ccc':rank===3?'color:#cd7f32':''}">${rankDisp}</span>
+          <span class="lb-name">${escHtml(entry.name)}${youBadge}</span>
+          <span class="lb-score" style="font-family:var(--font-head);color:var(--yellow)">${entry.score.toLocaleString()}</span>
+        </div>
+      `;
+    });
+
+    lbBody.innerHTML = html;
+
+    // Show your rank
+    const rankEl = document.getElementById('lbYourRank');
+    if (rankEl) {
+      if (yourRank) {
+        rankEl.textContent = `Your rank: #${yourRank}`;
+        rankEl.style.color = 'var(--green)';
+      } else if (G.username) {
+        rankEl.textContent = 'Finish a game to rank!';
+      }
+    }
+
+  } catch(e) {
+    lbBody.innerHTML = '<div class="lb-empty">Could not load leaderboard.</div>';
+  }
+}
+
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ════════════════════════════════════════════
+// TAB NAVIGATION — NO SCROLL JUMP
+// ════════════════════════════════════════════
+function goTab(id) {
+  if (G.activeTab === id) return;
+
+  // Deactivate current
+  document.getElementById('s-' + G.activeTab).classList.remove('active');
+  document.getElementById('tab-' + G.activeTab).classList.remove('active');
+
+  // Activate new
+  G.activeTab = id;
+  const screen = document.getElementById('s-' + id);
+  const tab = document.getElementById('tab-' + id);
+  screen.classList.add('active');
+  tab.classList.add('active');
+
+  // Keep scroll at top of new screen
+  screen.scrollTop = 0;
+
+  // Side effects
+  if (id === 'race') initRaceCanvas();
+  if (id === 'quiz') { initQuiz(); }
+  if (id === 'profile') updateProfile();
+  if (id === 'home') loadLeaderboard();
+}
+
+// ════════════════════════════════════════════
+// SCORE & HUD
+// ════════════════════════════════════════════
+function addScore(pts, screenX, screenY) {
+  const bonus = G.streak > 2 ? Math.floor(G.streak / 3) * 50 : 0;
+  const total = pts + bonus;
+  G.score += total;
+  // Update HUD
+  document.getElementById('hudScore').textContent = G.score;
+  // Animate the score badge
+  const badge = document.getElementById('hudScore');
+  badge.style.transform = 'scale(1.4)';
+  badge.style.color = '#ffd60a';
+  setTimeout(() => { badge.style.transform = 'scale(1)'; }, 300);
+
+  // Floating score pop
+  if (screenX && screenY) {
+    const pop = document.createElement('div');
+    pop.className = 'score-pop';
+    pop.textContent = '+' + total;
+    pop.style.cssText = `left:${screenX}px;top:${screenY - 20}px`;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 1050);
+  }
+  return total;
+}
+
+function setStreak(val) {
+  G.streak = val;
+  if (val > G.bestStreak) G.bestStreak = val;
+  document.getElementById('hudStreak').textContent = val;
+
+  if (val > 0 && val % 3 === 0) {
+    const cn = document.getElementById('comboNotif');
+    cn.textContent = `🔥 ${val}x COMBO!`;
+    cn.classList.add('show');
+    setTimeout(() => cn.classList.remove('show'), 2000);
+  }
+}
+
+// ════════════════════════════════════════════
+// XP BURST & CONFETTI
+// ════════════════════════════════════════════
+function fireXP(text) {
+  const el = document.getElementById('xpBurst');
+  el.textContent = text;
+  el.classList.remove('pop');
+  void el.offsetWidth;
+  el.classList.add('pop');
+}
+
+function confetti() {
+  const cols = ['#ff2d55','#ffd60a','#30d158','#0a84ff','#ff9500','#bf5af2','#ffffff'];
+  for (let i = 0; i < 22; i++) {
+    const c = document.createElement('div');
+    c.className = 'cf';
+    const s = 5 + Math.random() * 9;
+    c.style.cssText = `
+      left:${25+Math.random()*50}%;top:40%;
+      width:${s}px;height:${s*0.6}px;
+      background:${cols[Math.floor(Math.random()*cols.length)]};
+      --x:${(Math.random()-.5)*500}px;
+      --y:${-(120+Math.random()*260)}px;
+      --r:${(Math.random()-.5)*720}deg;
+      --d:${(0.7+Math.random()*0.8).toFixed(2)}s;
+      animation-delay:${(Math.random()*0.2).toFixed(2)}s;
+    `;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 1500);
+  }
+}
+
+// ════════════════════════════════════════════
+// LEARN SCREEN
+// ════════════════════════════════════════════
+function toggleLesson(id) {
+  const card = document.getElementById(id);
+  const wasOpen = card.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.lesson-card').forEach(c => c.classList.remove('open'));
+  if (!wasOpen) {
+    card.classList.add('open');
+    // NOTE: no longer saving lessonsOpened to progress — only quiz answers count
+  }
+}
+
+function showRuleResult(el, text) {
+  // Find nearest result box
+  const card = el.closest('.lesson-body');
+  const boxes = card.querySelectorAll('[id^="ruleResultBox"]');
+  const box = boxes[0];
+  if (!box) return;
+  box.textContent = '→ ' + text;
+  box.style.color = 'var(--yellow)';
+  el.style.borderColor = 'rgba(255,214,10,0.5)';
+  el.style.color = 'var(--yellow)';
+  setTimeout(() => {
+    el.style.borderColor = '';
+    el.style.color = '';
+  }, 1500);
+}
+
+function showTrigResult(text) {
+  const box = document.getElementById('trigResultBox');
+  if (!box) return;
+  box.style.display = 'block';
+  box.textContent = text;
+  box.style.animation = 'none';
+  void box.offsetWidth;
+  box.style.animation = 'slideUp 0.25s ease';
+}
+
+function miniQ(btn, feedbackId, correct) {
+  // Disable all siblings
+  btn.closest('.mini-choices').querySelectorAll('.mini-choice').forEach(b => {
+    b.disabled = true;
+    b.style.opacity = '0.4';
+  });
+  btn.style.opacity = '1';
+
+  const fb = document.getElementById(feedbackId);
+
+  if (correct) {
+    btn.classList.add('mc-correct');
+    fb.textContent = '✅ Correct! Great job!';
+    fb.style.color = 'var(--green)';
+    G.correct++;
+    setStreak(G.streak + 1);
+    addScore(50);
+    fireXP('+50 XP');
+    G.miniCorrect.add(feedbackId);
+    checkAchievements();
+    saveStats();
+  } else {
+    btn.classList.add('mc-wrong');
+    // Highlight correct
+    btn.closest('.mini-choices').querySelectorAll('.mini-choice').forEach(b => {
+      if (b._correct) b.classList.add('mc-correct');
+    });
+    fb.textContent = '❌ Not quite — try the next question in Battle mode!';
+    fb.style.color = 'var(--red)';
+    setStreak(0);
+  }
+}
+
+// Tag correct buttons on load
+document.querySelectorAll('.mini-choice').forEach(btn => {
+  btn._correct = btn.getAttribute('onclick') && btn.getAttribute('onclick').includes('true');
+});
+
+// ════════════════════════════════════════════
+// RACE CANVAS
+// ════════════════════════════════════════════
+function initRaceCanvas() {
+  const canvas = document.getElementById('raceCanvas');
+  if (!canvas) return;
+
+  // Set canvas size
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = rect.width;
+  const h = 240;
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  canvas._dpr = dpr;
+  canvas._w = w;
+  canvas._h = h;
+
+  drawRace(parseFloat(document.getElementById('raceSlider').value) / 10);
+  drawSpeedoArc(parseFloat(document.getElementById('raceSlider').value) / 10 * 2);
+}
+
+function drawRace(xVal) {
+  const canvas = document.getElementById('raceCanvas');
+  if (!canvas || !canvas._w) return;
+  const dpr = canvas._dpr || 1;
+  const W = canvas._w, H = canvas._h;
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#08080f';
+  ctx.fillRect(0, 0, W, H);
+
+  const xR = [-3.2, 3.2], yR = [-0.5, 10.5];
+  const xs = W / (xR[1] - xR[0]);
+  const ys = H / (yR[1] - yR[0]);
+  const tx = x => (x - xR[0]) * xs;
+  const ty = y => H - (y - yR[0]) * ys;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  for (let gx = -3; gx <= 3; gx++) {
+    ctx.beginPath(); ctx.moveTo(tx(gx), 0); ctx.lineTo(tx(gx), H); ctx.stroke();
+  }
+  for (let gy = 0; gy <= 10; gy += 2) {
+    ctx.beginPath(); ctx.moveTo(0, ty(gy)); ctx.lineTo(W, ty(gy)); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = 'rgba(255,255,255,0.15)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, ty(0)); ctx.lineTo(W, ty(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx(0), 0); ctx.lineTo(tx(0), H); ctx.stroke();
+
+  const f = x => x * x;
+  const fd = x => 2 * x;
+
+  // Curve glow
+  ctx.strokeStyle = 'rgba(255,149,0,0.15)';
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  for (let px = 0; px <= W; px += 2) {
+    const x = xR[0] + (px / W) * (xR[1] - xR[0]);
+    const y = f(x);
+    if (px === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
+  }
+  ctx.stroke();
+
+  // Curve main
+  ctx.strokeStyle = '#ff9500';
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = 'rgba(255,149,0,0.4)';
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  for (let px = 0; px <= W; px++) {
+    const x = xR[0] + (px / W) * (xR[1] - xR[0]);
+    const y = f(x);
+    if (px === 0) ctx.moveTo(tx(x), ty(y)); else ctx.lineTo(tx(x), ty(y));
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Tangent line
+  const slope = fd(xVal);
+  const yAtX = f(xVal);
+  const span = 1.5;
+  const lineColor = slope > 0.2 ? '#30d158' : slope < -0.2 ? '#ff2d55' : '#ffd60a';
+
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.shadowColor = lineColor;
+  ctx.shadowBlur = 10;
+  ctx.beginPath();
+  ctx.moveTo(tx(xVal - span), ty(yAtX + slope * (-span)));
+  ctx.lineTo(tx(xVal + span), ty(yAtX + slope * span));
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Car 🏎️ — mirrored so front faces RIGHT
+  const carSize = Math.min(22, W * 0.05);
+  const cx = tx(xVal);
+  const cy = ty(yAtX);
+  ctx.save();
+  ctx.translate(cx, cy - 14);
+  ctx.scale(-1, 1);
+  ctx.font = `${carSize}px serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(255,45,85,0.8)';
+  ctx.shadowBlur = 20;
+  ctx.fillText('🏎️', 0, 0);
+  ctx.shadowBlur = 0;
+  ctx.restore();
+
+  // Derivative label
+  ctx.fillStyle = lineColor;
+  ctx.font = `bold ${Math.min(13, W * 0.03)}px Nunito, sans-serif`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText(`f'(x) = 2x = ${slope.toFixed(1)}`, 10, 10);
+
+  ctx.restore();
+}
+
+function drawSpeedoArc(slope) {
+  const canvas = document.getElementById('speedoArc');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = 300, H = 80;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  ctx.clearRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H + 10;
+  const R = H + 5;
+
+  // BG arc
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 12;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI);
+  ctx.stroke();
+
+  // Colored arc
+  const clamped = Math.max(-6, Math.min(6, slope));
+  const angle = Math.PI + (clamped + 6) / 12 * Math.PI;
+  const col = slope > 0.2 ? '#30d158' : slope < -0.2 ? '#ff2d55' : '#ffd60a';
+
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 12;
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 15;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, angle);
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Needle
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(angle) * (R - 16), cy + Math.sin(angle) * (R - 16));
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.font = '9px Nunito, sans-serif';
+  ctx.textAlign = 'center';
+  [[-6, Math.PI], [0, Math.PI * 1.5], [6, 2 * Math.PI]].forEach(([v, a]) => {
+    ctx.fillText(v, cx + Math.cos(a) * (R - 26), cy + Math.sin(a) * (R - 26) + 3);
+  });
+}
+
+function updateRaceUI(xVal) {
+  const slope = 2 * xVal;
+  document.getElementById('raceSliderLabel').textContent = xVal.toFixed(1);
+  document.getElementById('rHudPos').textContent = `x = ${xVal.toFixed(1)}`;
+  document.getElementById('speedoVal').textContent = slope.toFixed(1);
+
+  const sv = document.getElementById('speedoVal');
+  const ss = document.getElementById('speedoStatus');
+
+  if (slope > 0.2) {
+    sv.style.color = 'var(--green)';
+    ss.textContent = '🚀 Accelerating (slope > 0)';
+    ss.style.color = 'var(--green)';
+  } else if (slope < -0.2) {
+    sv.style.color = 'var(--red)';
+    ss.textContent = '⛔ Braking (slope < 0)';
+    ss.style.color = 'var(--red)';
+  } else {
+    sv.style.color = 'var(--yellow)';
+    ss.textContent = '⚡ Critical point — f\'(x) ≈ 0';
+    ss.style.color = 'var(--yellow)';
+
+    // Fun fact update
+    document.getElementById('funFact').innerHTML = '<strong>🎯 You found it!</strong> At x=0, the slope is exactly 0. This is the <strong>minimum</strong> of the parabola — neither going up nor down. In calculus, we call this a <em style="color:var(--yellow)">critical point</em>!';
+  }
+}
+
+document.getElementById('raceSlider').addEventListener('input', function () {
+  const v = parseInt(this.value) / 10;
+  drawRace(v);
+  drawSpeedoArc(v * 2);
+  updateRaceUI(v);
+});
+
+// ════════════════════════════════════════════
+// QUIZ ENGINE
+// ════════════════════════════════════════════
+const ALL_Q = [
+  // ── WHAT IS A DERIVATIVE ──
+  { e:'🚗', cat:'What is a Derivative?', q:"Your speedometer reads 70 mph. In calculus, this is an example of...", formula:'', hint:'Think: instantaneous vs average speed', c:["Your average speed for the whole trip","Your exact speed at this moment (a derivative!)", "Total miles traveled","Miles per gallon"], a:1, exp:'A speedometer shows <strong>instantaneous speed</strong> — your speed right NOW, not averaged over time. That\'s exactly what a derivative measures: the rate of change at one precise moment.' },
+  { e:'📐', cat:'What is a Derivative?', q:"A derivative measures the ________ of a curve at a single point.", formula:'', hint:'Think about slopes on a hill — steep, flat, downhill...', c:["Area underneath","Y-intercept","Slope (steepness)","Length"], a:2, exp:'A derivative = <strong>slope at a point</strong>. On a curved road, the slope keeps changing. The derivative captures the exact steepness at any single spot on that curve.' },
+  { e:'🏔️', cat:'What is a Derivative?', q:"If f'(x) is POSITIVE, what is the function doing?", formula:"f'(x) > 0", hint:'Positive slope = road goes...', c:["Going downhill (decreasing)","Flat — no change","Going uphill (increasing)","Undefined"], a:2, exp:'<strong>Positive derivative → function is increasing</strong> — going uphill! Like pressing the gas pedal. The bigger the positive value, the steeper the climb.' },
+  { e:'🛑', cat:'What is a Derivative?', q:"If f'(x) is NEGATIVE, the function is...", formula:"f'(x) < 0", hint:'Negative slope = the road tilts...', c:["Increasing — going uphill","Flat and unchanging","Decreasing — going downhill","At a maximum"], a:2, exp:'<strong>Negative derivative → decreasing function</strong>. Like hitting the brakes going downhill. The more negative, the steeper the drop.' },
+  { e:'⚡', cat:'What is a Derivative?', q:"f'(x) = 0 means the slope is perfectly flat. This is called a...", formula:"f'(x) = 0", hint:'Peaks and valleys both have this in common...', c:["Zero crossing","Vertical asymptote","Critical point (peak or valley!)","Undefined point"], a:2, exp:'When f\'(x) = 0, the function is momentarily flat — no up, no down. This is a <strong>critical point</strong>: it could be a local maximum (peak), local minimum (valley), or saddle point.' },
+  { e:'🚗', cat:'What is a Derivative?', q:"What does f'(5) = 12 mean in plain English?", formula:"f'(5) = 12", hint:'At the specific position x = 5, the slope is...', c:["The function equals 12 at x=5","At x=5, the function's slope is 12","The function crosses 12 on the y-axis","The function has a max of 12"], a:1, exp:'f\'(5) = 12 means <strong>at x = 5, the curve has slope 12</strong>. It\'s climbing steeply upward at that point. The derivative evaluated at a number gives the exact slope there.' },
+  { e:'🎢', cat:'What is a Derivative?', q:"You're on a roller coaster. At the top of a hill, what is the derivative?", formula:'', hint:'At the very top of a hill, is the track going up, down, or flat?', c:["A very large positive number","A large negative number","Zero — it's momentarily flat","Undefined"], a:2, exp:'At the exact top of a hill, the roller coaster track is momentarily <strong>flat</strong> before heading back down. That flat moment means slope = 0, so <strong>f\'(x) = 0</strong> at every peak.' },
+
+  // ── POWER RULE ──
+  { e:'⚡', cat:'Power Rule', q:"Apply the Power Rule.", formula:'f(x) = x⁴', hint:'Bring exponent to front, subtract 1 from exponent', c:["4x⁵","x³","4x³","4x⁴"], a:2, exp:'<strong>d/dx[xⁿ] = n·xⁿ⁻¹</strong><br>Bring 4 down front: 4x<br>Subtract 1: 4-1 = 3<br>Answer: <strong>4x³</strong>' },
+  { e:'🔢', cat:'Power Rule', q:"Find the derivative.", formula:'f(x) = x⁶', hint:'Power Rule: n comes down, exponent drops by 1', c:["6x⁷","x⁵","6x⁵","5x⁶"], a:2, exp:'d/dx[x⁶] = 6·x⁵ = <strong>6x⁵</strong>. Bring 6 down front, subtract 1 from exponent: 6-1=5.' },
+  { e:'🏎️', cat:'Power Rule', q:"What is the derivative?", formula:'f(x) = 3x²', hint:'The 3 multiplies through — then Power Rule on x²', c:["3x","6x²","6x","2x"], a:2, exp:'d/dx[3x²] = 3 · 2x = <strong>6x</strong>. The constant coefficient (3) just stays and multiplies. Then power rule on x² gives 2x.' },
+  { e:'🔧', cat:'Power Rule', q:"Find the derivative of x to the first power.", formula:'f(x) = x', hint:'x = x¹ — apply the power rule', c:["x","0","1","2x"], a:2, exp:'x = x¹. Power Rule: d/dx[x¹] = 1·x⁰ = 1·1 = <strong>1</strong>. The derivative of x is always 1. Makes sense — it\'s a straight line with slope 1.' },
+  { e:'🚦', cat:'Power Rule', q:"What is d/dx[12]?", formula:'d/dx[12] = ?', hint:'Constants never change — their rate of change is...', c:["12","1","0","undefined"], a:2, exp:'Constants have <strong>zero rate of change</strong>. d/dx[any number] = 0. On a graph, a constant is a flat horizontal line — slope = 0 everywhere.' },
+  { e:'🎯', cat:'Power Rule', q:"Evaluate f'(3) using the Power Rule.", formula:'f(x) = x²', hint:'Step 1: find f\'(x). Step 2: plug in x=3', c:["3","9","6","2"], a:2, exp:'Step 1: f\'(x) = 2x<br>Step 2: f\'(3) = 2(3) = <strong>6</strong><br>At x=3 the parabola\'s slope is 6 — climbing steeply to the right.' },
+  { e:'💥', cat:'Power Rule', q:"Find the derivative.", formula:'f(x) = 5x³', hint:'Coefficient 5 stays, then Power Rule on x³', c:["15x²","5x²","15x³","3x²"], a:0, exp:'d/dx[5x³] = 5 · d/dx[x³] = 5 · 3x² = <strong>15x²</strong>. Multiply the coefficient (5) by the exponent (3), then subtract 1 from the exponent.' },
+  { e:'🔮', cat:'Power Rule', q:"What is f'(x)?", formula:'f(x) = x⁷', hint:'Same drill: bring 7 down, subtract 1', c:["7x⁸","6x⁶","7x⁶","x⁶"], a:2, exp:'d/dx[x⁷] = 7x⁶. Bring 7 down front, subtract 1 from exponent: 7-1=6. Answer: <strong>7x⁶</strong>.' },
+  { e:'🧠', cat:'Power Rule', q:"What is the derivative of x to the zero power?", formula:'f(x) = x⁰ = 1', hint:'x⁰ = 1, which is a constant...', c:["0","1","x⁻¹","undefined"], a:0, exp:'x⁰ = 1, which is just a constant. <strong>d/dx[1] = 0</strong>. All constants differentiate to zero!' },
+  { e:'⭐', cat:'Power Rule', q:"Find f'(−2) given f(x) = x³.", formula:'f(x) = x³', hint:'First find f\'(x), then plug in x = −2', c:["−6","12","−12","6"], a:1, exp:'Step 1: f\'(x) = 3x²<br>Step 2: f\'(−2) = 3·(−2)² = 3·4 = <strong>12</strong><br>Note: squaring −2 makes it positive, so the slope is positive here.' },
+
+  // ── SUM RULE ──
+  { e:'🎯', cat:'Sum Rule', q:"Differentiate each term separately.", formula:'f(x) = x³ + 4x − 9', hint:'x³→? | 4x→? | −9→?', c:["3x² + 4x","3x² + 4","x² + 4","3x³ + 4"], a:1, exp:'Sum Rule — differentiate each term:<br>d/dx[x³] = 3x²<br>d/dx[4x] = 4<br>d/dx[−9] = 0 (constant)<br>Answer: <strong>3x² + 4</strong>' },
+  { e:'🏆', cat:'Sum Rule', q:"Find the derivative of this polynomial.", formula:'f(x) = 2x³ − 5x + 7', hint:'Three terms: handle each one then combine', c:["6x² − 5","2x² − 5","6x² − 5x","6x³ − 5"], a:0, exp:'d/dx[2x³] = 6x²<br>d/dx[−5x] = −5<br>d/dx[7] = 0<br>Answer: <strong>6x² − 5</strong>' },
+  { e:'🚀', cat:'Sum Rule', q:"Differentiate this expression.", formula:'f(x) = 4x⁴ + 3x² − 2x + 1', hint:'Four terms — do them one by one', c:["16x³ + 6x − 2","4x³ + 6x − 2","16x³ + 3x − 2","4x⁴ + 6x − 2"], a:0, exp:'d/dx[4x⁴] = 16x³<br>d/dx[3x²] = 6x<br>d/dx[−2x] = −2<br>d/dx[1] = 0<br>Answer: <strong>16x³ + 6x − 2</strong>' },
+  { e:'🎪', cat:'Sum Rule', q:"Find the derivative.", formula:'f(x) = x⁵ − 3x³ + 2', hint:'Power Rule on each x term, constant → 0', c:["5x⁴ − 9x²","5x⁴ − 3x²","5x⁴ − 9x³","4x⁴ − 9x²"], a:0, exp:'d/dx[x⁵] = 5x⁴<br>d/dx[−3x³] = −9x²<br>d/dx[2] = 0<br>Answer: <strong>5x⁴ − 9x²</strong>' },
+  { e:'🌟', cat:'Sum Rule', q:"What is f'(x)?", formula:'f(x) = 7x² + 2x − 11', hint:'Coefficient × power rule, constant disappears', c:["14x + 2","7x + 2","14x + 2x","7x² + 2"], a:0, exp:'d/dx[7x²] = 14x<br>d/dx[2x] = 2<br>d/dx[−11] = 0<br>Answer: <strong>14x + 2</strong>' },
+
+  // ── READING SLOPES ──
+  { e:'📉', cat:'Reading Slopes', q:"f'(x) = −8. What is the curve doing at this point?", formula:"f'(x) = −8", hint:'Negative slope = downward direction', c:["Going uphill","Perfectly flat","Going downhill","At a minimum"], a:2, exp:'<strong>Negative derivative → decreasing</strong>. The function is falling. Think of a car rolling downhill — that\'s negative slope territory.' },
+  { e:'📊', cat:'Reading Slopes', q:"At x = 2, f'(2) = 0. What MIGHT be happening?", formula:"f'(2) = 0", hint:'Slope = 0 is flat — could be a peak, valley, or...', c:["The function = 0","The function has a local max or min","The function is linear","The function is increasing"], a:1, exp:'f\'(2) = 0 means the slope is flat at x=2 — a <strong>critical point</strong>. It could be a local max (hilltop), local min (valley bottom), or inflection point. Further testing needed to know which!' },
+  { e:'🏁', cat:'Reading Slopes', q:"f'(x) > 0 for all x in (1, 5). What does f do on that interval?", formula:"f'(x) > 0 for x in (1,5)", hint:'Positive derivative throughout → the function is...', c:["Decreasing the whole time","Has a peak somewhere inside","Constantly increasing","Undefined"], a:2, exp:'If f\'(x) > 0 throughout an interval, then f is <strong>strictly increasing</strong> — going uphill the entire time without stopping.' },
+
+  // ── TRIG DERIVATIVES ──
+  { e:'🎓', cat:'Trig Derivatives', q:"What is d/dx[sin x]?", formula:'d/dx[sin x] = ?', hint:'The trig cycle: sin → cos → −sin → −cos → sin', c:["−cos x","cos x","−sin x","tan x"], a:1, exp:'<strong>d/dx[sin x] = cos x</strong>. Memorize the cycle: sin→cos→−sin→−cos→back to sin. Each derivative moves one step forward in the loop.' },
+  { e:'🌙', cat:'Trig Derivatives', q:"What is d/dx[cos x]?", formula:'d/dx[cos x] = ?', hint:'One step forward in the trig cycle from cos...', c:["sin x","−cos x","−sin x","cos x"], a:2, exp:'<strong>d/dx[cos x] = −sin x</strong>. In the cycle sin→cos→−sin→−cos, differentiating cos lands on −sin. The negative sign matters!' },
+  { e:'🌊', cat:'Trig Derivatives', q:"What is d/dx[eˣ]? (e ≈ 2.718)", formula:'d/dx[eˣ] = ?', hint:'eˣ is the only function that is its own derivative!', c:["x·eˣ","eˣ⁻¹","eˣ","0"], a:2, exp:'<strong>d/dx[eˣ] = eˣ</strong> — eˣ is its own derivative! This is what makes Euler\'s number e so special in math. No other function has this property.' },
+
+  // ── MIXED CHALLENGE ──
+  { e:'🔥', cat:'Mixed Challenge', q:"What is f'(x) if f(x) = x²?  What's f'(−3)?", formula:'f(x) = x²', hint:'First find f\'(x). Then plug in −3.', c:["f'(−3) = −6","f'(−3) = 9","f'(−3) = −6","f'(−3) = 6 ✓ (2×|−3|... wait, 2·(−3) = −6)"], a:0, exp:'f\'(x) = 2x. Then f\'(−3) = 2·(−3) = <strong>−6</strong>. Negative slope — at x=−3 the parabola is still going downhill (to the left of the bottom).' },
+  { e:'🏅', cat:'Mixed Challenge', q:"Which function has derivative = 0 everywhere?", formula:'', hint:'Which kind of function never changes?', c:["f(x) = x","f(x) = x²","f(x) = 5","f(x) = sin x"], a:2, exp:'A <strong>constant function</strong> like f(x) = 5 never changes, so its rate of change is 0 everywhere. d/dx[5] = 0. The graph is a flat horizontal line — zero slope always.' },
+  { e:'🎲', cat:'Mixed Challenge', q:"f(x) = x² − 4x + 3. Find f'(x).", formula:'f(x) = x² − 4x + 3', hint:'Sum Rule: differentiate each of the 3 terms', c:["2x − 4","x − 4","2x − 4x","2x + 3"], a:0, exp:'d/dx[x²] = 2x<br>d/dx[−4x] = −4<br>d/dx[3] = 0<br>Answer: <strong>f\'(x) = 2x − 4</strong>' },
+  { e:'🚂', cat:'Mixed Challenge', q:"At what x-value does f(x) = x² have a slope of 10?", formula:'f(x) = x²', hint:'Set f\'(x) = 10 and solve for x', c:["x = 5","x = 10","x = 20","x = 100"], a:0, exp:'f\'(x) = 2x. Set 2x = 10 → x = 5. <strong>At x = 5, the slope of x² equals 10.</strong> This is how you find where a function has a specific slope.' },
+  { e:'🦅', cat:'Mixed Challenge', q:"f(x) = 3x⁴ − 8x. What is f'(x)?", formula:'f(x) = 3x⁴ − 8x', hint:'Two terms — Power Rule on each', c:["12x³ − 8","3x³ − 8","12x⁴ − 8","12x³ − 8x"], a:0, exp:'d/dx[3x⁴] = 3·4x³ = 12x³<br>d/dx[−8x] = −8<br>Answer: <strong>12x³ − 8</strong>' },
+  { e:'👑', cat:'Mixed Challenge', q:"The slope of f at x=1 equals 0. f(x) = x² − 2x + c. What is c?", formula:'f(x) = x² − 2x + c, f\'(1) = 0', hint:'Find f\'(x), set it equal to 0, plug in x=1 — c cancels out!', c:["c = 1","c can be any value!","c = 0","c = 2"], a:1, exp:'f\'(x) = 2x − 2. Set f\'(1) = 2(1) − 2 = 0. This is true regardless of what c is! <strong>c can be any value</strong> — constants always disappear when you differentiate.' },
+];
+
+let timerInterval = null;
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function initQuiz() {
+  clearInterval(timerInterval);
+  G.questions = shuffle(ALL_Q).slice(0, 10); // pick 10 random each game
+  G.currentQ = 0;
+  G.qAnswered = false;
+  G.gamesPlayed++;
+  G.gameCorrect = 0;
+  G.gameScore = 0;
+  const scoreAtStart = G.score;
+  G._scoreAtStart = scoreAtStart;
+
+  document.getElementById('podiumArea').classList.remove('show');
+  document.getElementById('quizCardArea').style.display = 'block';
+  document.getElementById('qFeedback').className = 'feedback-strip';
+  document.getElementById('nextQBtn').className = 'next-btn';
+
+  renderQ();
+}
+
+function renderQ() {
+  G.qAnswered = false;
+  const q = G.questions[G.currentQ];
+  const total = G.questions.length;
+  const letters = ['A','B','C','D'];
+
+  const formulaHTML = q.formula ? `<div class="q-formula">${q.formula}</div>` : '';
+
+  const choicesHTML = q.c.map((c, i) => `
+    <button class="ans-btn" id="ab${i}" onclick="pickAns(${i}, event)">
+      <span class="ans-letter">${letters[i]}</span>
+      ${c}
+    </button>
+  `).join('');
+
+  document.getElementById('quizCardArea').innerHTML = `
+    <div class="q-card bounce-in">
+      <div class="q-top">
+        <div class="q-emoji">${q.e}</div>
+        <div class="q-info">
+          <div class="q-num">${q.cat} · Q${G.currentQ + 1}/${total}</div>
+          <div class="q-text">${q.q}</div>
+        </div>
+      </div>
+      ${formulaHTML}
+      <div class="q-hint-line">💡 ${q.hint}</div>
+      <div class="choices-wrap">${choicesHTML}</div>
+    </div>
+  `;
+
+  // Reset feedback & next btn
+  document.getElementById('qFeedback').className = 'feedback-strip';
+  document.getElementById('nextQBtn').className = 'next-btn';
+
+  // Start timer
+  startTimer(q);
+}
+
+function startTimer(q) {
+  clearInterval(timerInterval);
+  G.timeLeft = 35;
+  const bar = document.getElementById('timerBar');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  bar.style.background = 'var(--green)';
+
+  setTimeout(() => {
+    bar.style.transition = 'width 1s linear, background 0.5s';
+  }, 50);
+
+  timerInterval = setInterval(() => {
+    G.timeLeft--;
+    const pct = (G.timeLeft / 35) * 100;
+    bar.style.width = pct + '%';
+    if (G.timeLeft <= 8) bar.style.background = 'var(--red)';
+    else if (G.timeLeft <= 15) bar.style.background = 'var(--orange)';
+
+    if (G.timeLeft <= 0) {
+      clearInterval(timerInterval);
+      if (!G.qAnswered) {
+        // Time's up — auto-fail
+        pickAns(q.a, null, true); // reveal answer
+        document.getElementById('qFeedback').innerHTML = '<div class="fb-head">⏰ Time\'s up!</div><div class="fb-body">' + q.exp + '</div>';
+        document.getElementById('qFeedback').className = 'feedback-strip no show';
+        document.getElementById('nextQBtn').className = 'next-btn vis';
+        G.qAnswered = true;
+        setStreak(0);
+      }
+    }
+  }, 1000);
+}
+
+function pickAns(idx, event, timeUp) {
+  if (G.qAnswered && !timeUp) return;
+  if (!timeUp) {
+    if (G.qAnswered) return;
+    G.qAnswered = true;
+    clearInterval(timerInterval);
+  }
+
+  const q = G.questions[G.currentQ];
+  const isCorrect = idx === q.a;
+  const letters = ['A','B','C','D'];
+
+  // Style buttons
+  for (let i = 0; i < q.c.length; i++) {
+    const btn = document.getElementById('ab' + i);
+    if (!btn) continue;
+    btn.disabled = true;
+    if (i === q.a) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+    else btn.classList.add('dim');
+  }
+
+  const fb = document.getElementById('qFeedback');
+  const nextBtn = document.getElementById('nextQBtn');
+
+  if (isCorrect && !timeUp) {
+    setStreak(G.streak + 1);
+    G.correct++;
+    G.gameCorrect = (G.gameCorrect || 0) + 1;
+    // Track per-topic stats
+    if (!G.topicStats) G.topicStats = {};
+    if (!G.topicStats[q.cat]) G.topicStats[q.cat] = { correct: 0, total: 0 };
+    G.topicStats[q.cat].correct++;
+    G.topicStats[q.cat].total++;
+    const earned = addScore(100, event ? event.clientX : window.innerWidth/2, event ? event.clientY : window.innerHeight/2);
+    fireXP(G.streak > 2 ? `🔥 ${G.streak}x COMBO! +${earned}` : `+${earned} XP`);
+    confetti();
+    checkAchievements();
+    saveStats();
+
+    // ── AUTO-ADVANCE after 5s on correct ──
+    fb.innerHTML = `<div class="fb-head">✅ +${earned} pts!</div><div class="fb-body">${q.exp}</div>`;
+    fb.className = 'feedback-strip ok show';
+    setTimeout(() => {
+      if (G.qAnswered) nextQuestion();
+    }, 5000);
+
+  } else if (!timeUp) {
+    // Wrong — track per-topic stats
+    if (!G.topicStats) G.topicStats = {};
+    if (!G.topicStats[q.cat]) G.topicStats[q.cat] = { correct: 0, total: 0 };
+    G.topicStats[q.cat].total++;
+    // Wrong — show explanation, require Next button click
+    setStreak(0);
+    saveStats();
+    fb.innerHTML = `<div class="fb-head">❌ Not quite</div><div class="fb-body">${q.exp}<br><br>Correct answer: <strong>${letters[q.a]}. ${q.c[q.a]}</strong></div>`;
+    fb.className = 'feedback-strip no show';
+    const card = document.querySelector('.q-card');
+    if (card) { card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 350); }
+    nextBtn.className = 'next-btn vis';
+    setTimeout(() => fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+}
+
+function nextQuestion() {
+  clearInterval(timerInterval);
+  G.currentQ++;
+
+  if (G.currentQ >= G.questions.length) {
+    showPodium();
+  } else {
+    document.getElementById('qFeedback').className = 'feedback-strip';
+    document.getElementById('nextQBtn').className = 'next-btn';
+    renderQ();
+    document.getElementById('quizCardArea').scrollTop = 0;
+    document.getElementById('s-quiz').scrollTop = 0;
+  }
+}
+
+function showPodium() {
+  clearInterval(timerInterval);
+  document.getElementById('quizCardArea').style.display = 'none';
+  document.getElementById('qFeedback').className = 'feedback-strip';
+  document.getElementById('nextQBtn').className = 'next-btn';
+  document.getElementById('timerBar').style.width = '100%';
+  document.getElementById('timerBar').style.background = 'var(--green)';
+
+  const total = G.questions.length;
+  const gc = G.gameCorrect || 0;
+  const earnedThisRound = G.score - (G._scoreAtStart || 0);
+  const ratio = gc / total;
+
+  let trophy, grade, msg, color;
+  if (ratio === 1)       { trophy = '🏆'; grade = 'PERFECT RACE!'; msg = 'Flawless. You ARE calculus.'; color = 'var(--yellow)'; }
+  else if (ratio >= 0.8) { trophy = '🥇'; grade = 'PODIUM FINISH'; msg = 'Excellent — keep that momentum!'; color = 'var(--yellow)'; }
+  else if (ratio >= 0.6) { trophy = '🥈'; grade = 'SOLID RUN'; msg = 'Good work! Review the ones you missed.'; color = '#ccc'; }
+  else if (ratio >= 0.4) { trophy = '🥉'; grade = 'KEEP TRAINING'; msg = 'You\'re building the foundation. Try again!'; color = 'var(--orange)'; }
+  else                   { trophy = '🏁'; grade = 'BACK TO PIT LANE'; msg = 'Check the Learn tab then race again!'; color = 'var(--red)'; }
+
+  const pa = document.getElementById('podiumArea');
+  pa.innerHTML = `
+    <div class="podium-trophy">${trophy}</div>
+    <div class="podium-score" style="color:${color}">${gc} / ${total}</div>
+    <div class="podium-label">Correct · +${earnedThisRound} pts earned · Best Streak: ${G.bestStreak} 🔥</div>
+    <div class="podium-grade" style="color:${color}">${grade}</div>
+    <div class="podium-msg">${msg}</div>
+    <div style="font-family:var(--font-head);font-size:1.4rem;color:var(--yellow);margin-bottom:20px;text-shadow:0 0 20px rgba(255,214,10,0.4)">
+      Total Score: ${G.score}
+    </div>
+    <div class="podium-btns">
+      <button class="p-btn" onclick="initQuiz()">↺ Race Again</button>
+      <button class="p-btn ghost" onclick="goTab('learn')">📖 Study More</button>
+    </div>
+  `;
+  pa.classList.add('show');
+  confetti();
+  checkAchievements();   // award all achievement bonus pts synchronously first
+  saveStats();           // persist final score to localStorage
+  debouncePush();        // push to leaderboard after all score changes settle
+}
+
+// ════════════════════════════════════════════
+// PERSISTENCE — localStorage
+// ════════════════════════════════════════════
+function saveStats() {
+  try {
+    const data = {
+      score: G.score,
+      bestStreak: G.bestStreak,
+      correct: G.correct,
+      gamesPlayed: G.gamesPlayed,
+      topicStats: G.topicStats || {},
+      miniCorrect: [...G.miniCorrect],
+      username: G.username,
+      userId: G.userId,
+    };
+    localStorage.setItem('slopeRacerStats', JSON.stringify(data));
+  } catch(e) { /* ignore if localStorage unavailable */ }
+}
+
+function loadStats() {
+  try {
+    const raw = localStorage.getItem('slopeRacerStats');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    G.score        = data.score        || 0;
+    G.bestStreak   = data.bestStreak   || 0;
+    G.correct      = data.correct      || 0;
+    G.gamesPlayed  = data.gamesPlayed  || 0;
+    G.topicStats   = data.topicStats   || {};
+    G.miniCorrect  = new Set(data.miniCorrect || []);
+    G.username     = data.username     || null;
+    G.userId       = data.userId       || null;
+    // Refresh HUD
+    document.getElementById('hudScore').textContent = G.score;
+    document.getElementById('hudStreak').textContent = G.streak;
+    // Show name in nav if returning user
+    if (G.username) {
+      const navU = document.getElementById('navUsername');
+      if (navU) { navU.textContent = '👤 ' + G.username; navU.style.display = 'flex'; }
+    }
+  } catch(e) { /* ignore */ }
+}
+function checkAchievements() {
+  if (G.gamesPlayed >= 1) unlock('ach1');
+  if (G.bestStreak >= 5) unlock('ach2');
+  if (G.score >= 1000) unlock('ach3');
+  if (G.bestStreak >= 10) unlock('ach4');
+  if (G.miniCorrect.size >= 4) unlock('ach5');   // answered all 4 quick checks correctly
+  if (G.streak >= 3 && G.gamesPlayed > 0) unlock('ach6');
+  if (G.correct >= 20) unlock('ach7');
+  if (G.score >= 5000) unlock('ach8');
+}
+
+// Achievement bonus prizes
+const ACH_PRIZES = {
+  ach1: { pts: 100,  msg: '🚀 First Win — +100 bonus pts!' },
+  ach2: { pts: 250,  msg: '🔥 5 Streak — +250 bonus pts!' },
+  ach3: { pts: 500,  msg: '⭐ 1000 pts Club — +500 bonus pts!' },
+  ach4: { pts: 750,  msg: '🏆 Perfect Game — +750 bonus pts!' },
+  ach5: { pts: 200,  msg: '🎓 All Lessons Done — +200 bonus pts!' },
+  ach6: { pts: 150,  msg: '⚡ Speed Run — +150 bonus pts!' },
+  ach7: { pts: 400,  msg: '🎯 Sharpshooter — +400 bonus pts!' },
+  ach8: { pts: 2000, msg: '💎 Legend — +2000 bonus pts!' },
+};
+
+function unlock(id) {
+  const el = document.getElementById(id);
+  if (el && el.classList.contains('locked')) {
+    el.classList.remove('locked');
+    el.classList.add('earned');
+    el.style.animation = 'bounceIn 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+
+    // Award prize points — score added synchronously, leaderboard pushed via debounce
+    const prize = ACH_PRIZES[id];
+    if (prize) {
+      G.score += prize.pts;
+      document.getElementById('hudScore').textContent = G.score;
+      showAchievementToast(prize.msg);
+    }
+    saveStats();
+  }
+}
+
+function showAchievementToast(msg) {
+  // Remove any existing toast
+  const old = document.getElementById('achToast');
+  if (old) old.remove();
+
+  const toast = document.createElement('div');
+  toast.id = 'achToast';
+  toast.innerHTML = `
+    <div style="font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;color:var(--yellow);margin-bottom:4px;font-weight:700">🏆 ACHIEVEMENT UNLOCKED</div>
+    <div style="font-size:0.95rem;font-weight:800;color:white">${msg}</div>
+  `;
+  toast.style.cssText = `
+    position:fixed;bottom:76px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:linear-gradient(135deg,#1c1c30,#2a1a3a);
+    border:2px solid var(--yellow);border-radius:16px;
+    padding:14px 20px;text-align:center;z-index:9999;
+    box-shadow:0 8px 32px rgba(255,214,10,0.3);
+    opacity:0;transition:all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    min-width:260px;max-width:90vw;
+  `;
+  document.body.appendChild(toast);
+
+  // Animate in
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      toast.style.opacity = '1';
+      toast.style.transform = 'translateX(-50%) translateY(0)';
+    });
+  });
+
+  // Fire confetti for achievements
+  confetti();
+
+  // Animate out after 3.5s
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transform = 'translateX(-50%) translateY(10px)';
+    setTimeout(() => toast.remove(), 400);
+  }, 3500);
+}
+
+// ════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════
+function updateProfile() {
+  document.getElementById('statScore').textContent = G.score;
+  document.getElementById('statBestStreak').textContent = G.bestStreak;
+  document.getElementById('statCorrect').textContent = G.correct;
+  document.getElementById('statGames').textContent = G.gamesPlayed;
+
+  // Topic progress — based purely on quiz answers per category
+  // G.topicStats = { catName: { correct: N, total: N } }
+  const ts = G.topicStats || {};
+
+  const topicMap = [
+    { pf:'pf1', pp:'pp1', cat:'What is a Derivative?' },
+    { pf:'pf2', pp:'pp2', cat:'Power Rule' },
+    { pf:'pf3', pp:'pp3', cat:'Reading Slopes' },
+    { pf:'pf4', pp:'pp4', cat:'Sum Rule' },
+    { pf:'pf5', pp:'pp5', cat:'Trig Derivatives' },
+    { pf:'pf6', pp:'pp6', cat:'Mixed Challenge' },
+  ];
+
+  topicMap.forEach(t => {
+    const data = ts[t.cat] || { correct: 0, total: 0 };
+    const pct = data.total > 0 ? Math.round((data.correct / data.total) * 100) : 0;
+    const fillEl = document.getElementById(t.pf);
+    const pctEl  = document.getElementById(t.pp);
+    if (fillEl) {
+      setTimeout(() => {
+        fillEl.style.width = pct + '%';
+        // Color based on score: red < 50%, orange 50-79%, green 80%+
+        fillEl.style.background = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)';
+      }, 200);
+    }
+    if (pctEl) {
+      setTimeout(() => {
+        pctEl.textContent = data.total > 0 ? `${data.correct}/${data.total}` : '—';
+      }, 200);
+    }
+  });
+
+  checkAchievements();
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+// Load saved stats first
+loadStats();
+
+// Wire up username input live validation
+setupUsernameInput();
+
+// Show username modal if first visit, else load leaderboard
+if (!G.username || !G.userId) {
+  // Assign a new userId if missing
+  if (!G.userId) G.userId = generateUserId();
+  showUsernameModal();
+} else {
+  // Returning user — refresh leaderboard
+  loadLeaderboard();
+}
+
+// Init quiz questions on load so Battle tab works immediately
+G.questions = shuffle(ALL_Q).slice(0, 10);
+
+// Resize race canvas when window resizes
+window.addEventListener('resize', () => {
+  if (G.activeTab === 'race') initRaceCanvas();
+});
+
+// Fix for rule chips in lesson 3 (uses different result box ID)
+document.querySelectorAll('#lc3 .rule-chip').forEach(chip => {
+  chip.addEventListener('click', function() {
+    const box = document.getElementById('ruleResultBox2');
+    if (box) {
+      const text = this.getAttribute('onclick').match(/'([^']+)'/)?.[1] || '';
+      box.textContent = text;
+      box.style.color = 'var(--yellow)';
+    }
+  });
+});
+
+// Prevent default link behaviors that cause scroll jumps
+document.addEventListener('click', function(e) {
+  const a = e.target.closest('a[href="#"]');
+  if (a) e.preventDefault();
+}, true);
+</script>
+</body>
+</html>
